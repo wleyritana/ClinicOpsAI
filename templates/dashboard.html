@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ t.app_title }}</title>
+<link rel="stylesheet" href="/static/styles.css">
+<script>
+function toggle(id){
+  var e=document.getElementById(id);
+  e.style.display = e.style.display==="none"?"block":"none";
+}
+</script>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div class="title">{{ t.app_title }}</div>
+      <div class="subtitle">{{ t.tagline }}</div>
+    </div>
+    <div class="langbar">
+      <span class="muted">{{ t.language_label }}:</span>
+      <a href="/?lang=en">EN</a>
+      <a href="/?lang=sv">SV</a>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div class="banner">
+      <div class="banner-title">{{ t.disclaimer_title }}</div>
+      <div class="banner-text">{{ t.disclaimer_text }}</div>
+    </div>
+
+    <div class="grid">
+
+      <!-- SOAP -->
+      <div class="card">
+        <div class="card-head">
+          <h2>{{ t.task_soap_title }}</h2>
+          <p class="muted">{{ t.task_soap_desc }}</p>
+        </div>
+        <form method="post">
+          <input type="hidden" name="task" value="soap"/>
+          <label>{{ t.input_label }}</label>
+          <textarea name="text" rows="8" placeholder="Paste visit transcript or rough notes...">{{ last_inputs.get('text','') if last_task=='soap' else '' }}</textarea>
+          <label>{{ t.context_label }}</label>
+          <textarea name="context" rows="4" placeholder="Problem list, meds, allergies, vitals...">{{ last_inputs.get('context','') if last_task=='soap' else '' }}</textarea>
+          <button class="btn" type="submit">{{ t.generate }}</button>
+        </form>
+      </div>
+
+      <!-- After visit -->
+      <div class="card">
+        <div class="card-head">
+          <h2>{{ t.task_avs_title }}</h2>
+          <p class="muted">{{ t.task_avs_desc }}</p>
+        </div>
+        <form method="post">
+          <input type="hidden" name="task" value="avs"/>
+          <label>{{ t.input_label }}</label>
+          <textarea name="text" rows="8" placeholder="Paste visit notes...">{{ last_inputs.get('text','') if last_task=='avs' else '' }}</textarea>
+          <label>{{ t.context_label }}</label>
+          <textarea name="context" rows="4" placeholder="Meds, follow-up plan...">{{ last_inputs.get('context','') if last_task=='avs' else '' }}</textarea>
+          <button class="btn" type="submit">{{ t.generate }}</button>
+        </form>
+      </div>
+
+      <!-- Referral -->
+      <div class="card">
+        <div class="card-head">
+          <h2>{{ t.task_referral_title }}</h2>
+          <p class="muted">{{ t.task_referral_desc }}</p>
+        </div>
+        <form method="post">
+          <input type="hidden" name="task" value="referral"/>
+          <div class="row">
+            <div class="col">
+              <label>Specialty / Clinic</label>
+              <input class="textinput" name="specialty" placeholder="e.g., Cardiology" value="{{ last_inputs.get('specialty','') if last_task=='referral' else '' }}">
+            </div>
+            <div class="col">
+              <label>Clinical question</label>
+              <input class="textinput" name="question" placeholder="What do you want answered?" value="{{ last_inputs.get('question','') if last_task=='referral' else '' }}">
+            </div>
+          </div>
+          <label>{{ t.input_label }}</label>
+          <textarea name="text" rows="7" placeholder="Visit notes...">{{ last_inputs.get('text','') if last_task=='referral' else '' }}</textarea>
+          <label>{{ t.context_label }}</label>
+          <textarea name="context" rows="4" placeholder="Relevant history, meds, allergies...">{{ last_inputs.get('context','') if last_task=='referral' else '' }}</textarea>
+          <button class="btn" type="submit">{{ t.generate }}</button>
+        </form>
+      </div>
+
+      <!-- Coding -->
+      <div class="card">
+        <div class="card-head">
+          <h2>{{ t.task_icd_title }}</h2>
+          <p class="muted">{{ t.task_icd_desc }}</p>
+        </div>
+        <form method="post">
+          <input type="hidden" name="task" value="coding"/>
+          <label>Locale</label>
+          <input class="textinput" name="locale" placeholder="US or Sweden" value="{{ last_inputs.get('locale','US') if last_task=='coding' else 'US' }}">
+          <label>{{ t.input_label }}</label>
+          <textarea name="text" rows="7" placeholder="Note / assessment / plan...">{{ last_inputs.get('text','') if last_task=='coding' else '' }}</textarea>
+          <label>{{ t.context_label }}</label>
+          <textarea name="context" rows="4" placeholder="Problem list, PMH, tests...">{{ last_inputs.get('context','') if last_task=='coding' else '' }}</textarea>
+          <button class="btn" type="submit">{{ t.generate }}</button>
+        </form>
+      </div>
+
+      <!-- Labs -->
+      <div class="card">
+        <div class="card-head">
+          <h2>{{ t.task_lab_title }}</h2>
+          <p class="muted">{{ t.task_lab_desc }}</p>
+        </div>
+        <form method="post">
+          <input type="hidden" name="task" value="labs"/>
+          <label>{{ t.input_label }}</label>
+          <textarea name="text" rows="7" placeholder="Paste lab values / report...">{{ last_inputs.get('text','') if last_task=='labs' else '' }}</textarea>
+          <label>{{ t.context_label }}</label>
+          <textarea name="context" rows="4" placeholder="Symptoms, history, baseline...">{{ last_inputs.get('context','') if last_task=='labs' else '' }}</textarea>
+          <button class="btn" type="submit">{{ t.generate }}</button>
+        </form>
+      </div>
+
+      <!-- Portal -->
+      <div class="card">
+        <div class="card-head">
+          <h2>{{ t.task_portal_title }}</h2>
+          <p class="muted">{{ t.task_portal_desc }}</p>
+        </div>
+        <form method="post">
+          <input type="hidden" name="task" value="portal"/>
+          <label>{{ t.input_label }}</label>
+          <textarea name="text" rows="7" placeholder="Paste patient message...">{{ last_inputs.get('text','') if last_task=='portal' else '' }}</textarea>
+          <label>{{ t.context_label }}</label>
+          <textarea name="context" rows="4" placeholder="Relevant chart context...">{{ last_inputs.get('context','') if last_task=='portal' else '' }}</textarea>
+          <button class="btn" type="submit">{{ t.generate }}</button>
+        </form>
+      </div>
+
+    </div>
+
+    <div class="card output">
+      <div class="card-head">
+        <h2>{{ t.output_label }}</h2>
+        <div class="actions">
+          {% if output %}
+            <a class="btn secondary" href="/download.pdf?lang={{ lang }}">{{ t.download_pdf }}</a>
+          {% endif %}
+        </div>
+      </div>
+      {% if output %}
+        <pre class="pre">{{ output }}</pre>
+      {% else %}
+        <p class="muted">Run a task to see output here.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</body>
+</html>
